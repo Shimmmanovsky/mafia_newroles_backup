@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+    <title>Mafia Moderator Helper</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="msg-scr">
+        <div id="next-role-hint"></div>
+        <div id="msg-text"></div>
+        <button class="btn b-g" style="width:240px" onclick="closeMsg()">Понятно</button>
+    </div>
+
+    <div class="hdr">
+        <div class="hdr-row">
+            <div class="hdr-left-controls">
+                <button class="reset-link reset-guide" onclick="toggleGuide()">Гайд</button>
+            </div>
+            <h2 id="main-title"></h2>
+            <div class="hdr-right-controls">
+                <button class="reset-link" style="border-color:#0a84ff; color:#0a84ff" onclick="toggleLog()">Лог</button>
+                <button class="reset-link" onclick="confirmReset()">Сбр</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="s1" class="s a">
+        <div class="welcome-card">
+            <h3 style="color: var(--accent-blue); margin-bottom: 12px;">Добро пожаловать в Семью 🕵️‍♂️</h3>
+            <p style="font-size: 15px; line-height: 1.6; color: #fff; margin-bottom: 15px;">Сегодня ты — демиург и вершитель судеб. Твоя миссия — провести этот город через ночь и не дать ему погибнуть (или наоборот).</p>
+        </div>
+        <div id="l1"></div>
+        <div class="f-b">
+            <button class="btn b-b" onclick="addP()">+ Добавить душу</button>
+            <button class="btn b-g" onclick="if(ps.length>=4){go(2)}else{alert('Нужно хотя бы 4 игрока')}">К делу</button>
+        </div>
+    </div>
+
+    <div id="s2" class="s">
+        <div class="welcome-card">
+            <h3 style="color:#fff; margin-bottom:12px;">Карты на стол 🃏</h3>
+            <p style="font-size:14px; line-height:1.5; color:#fff; margin:0;">Раздай карты игрокам, затем выстави роли, которые участвуют в партии.</p>
+        </div>
+        <div id="lp"></div>
+        <div style="text-align:center;padding:18px;background:#1c1c1e;border-radius:16px;margin-bottom:12px">
+            Всего: <b id="totalC">0</b> | Мирных: <b id="citC" style="color:#0a84ff">0</b>
+        </div>
+        <div class="f-b">
+            <button class="btn b-o" onclick="go(1)">Назад</button>
+            <button class="btn b-g" onclick="checkR()">К знакомству</button>
+        </div>
+    </div>
+
+    <div id="s3" class="s">
+        <div id="roleLimitInfo"></div>
+        <div id="l3"></div>
+        <div class="f-b"><button class="btn b-g" onclick="nextRS()">Подтвердить</button></div>
+    </div>
+
+    <div id="s4" class="s">
+        <div id="nightStatusPanel"></div>
+        <div id="voteStat"></div>
+        <div id="l4"></div>
+        <div class="f-b" id="game-controls">
+            <button id="skB" class="btn b-o" onclick="doAction(null)">Пропустить</button>
+            <button id="cfB" class="btn b-g" onclick="doAction(selId)">Подтвердить</button>
+        </div>
+    </div>
+
+    <div id="s5" class="s">
+        <div id="finalResultsPanel"></div>
+        <div id="finalLogList" style="background:#1c1c1e; border-radius:16px; padding:12px; margin-bottom:100px"></div>
+        <div class="f-b"><button class="btn b-b" onclick="location.reload()">Новая игра</button></div>
+    </div>
+
+    <div id="s6" class="s">
+        <div class="welcome-card" style="text-align:center">
+            <h3 style="margin-bottom:12px">Подтверждение ведущего</h3>
+            <p id="noExileMessage" style="font-size:15px; line-height:1.6; color:#fff; margin-bottom:16px"></p>
+            <p style="font-size:13px; color:var(--text-dim); margin:0">После подтверждения игра перейдет к следующей ночи.</p>
+        </div>
+        <div class="f-b">
+            <button class="btn b-g" onclick="confirmNoExileToNight()">Подтвердить и перейти в ночь</button>
+        </div>
+    </div>
+
+    <div id="log-overlay" class="overlay" onclick="if(event.target===this)toggleLog()">
+        <div class="overlay-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px">
+                <h3 style="margin:0">История игры 📖</h3>
+                <button class="del-btn" onclick="toggleLog()" style="font-size:24px; background:none; border:none; margin:0">✕</button>
+            </div>
+            <div id="log-list"></div>
+        </div>
+    </div>
+
+    <div id="guide-overlay" class="overlay guide-overlay" onclick="if(event.target===this)toggleGuide()">
+        <div class="overlay-content guide-content">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+                <h3 style="margin:0">Памятка Ведущего</h3>
+                <button class="del-btn" onclick="toggleGuide()" style="font-size:24px; background:none; border:none; margin:0">✕</button>
+            </div>
+
+            <div class="guide-tabs">
+                <button id="guide-tab-roles" class="guide-tab-btn active" onclick="switchGuideTab('roles')">Роли</button>
+                <button id="guide-tab-flow" class="guide-tab-btn" onclick="switchGuideTab('flow')">Пошаговый Сценарий</button>
+            </div>
+
+            <div id="guide-panel-roles" class="guide-panel active">
+                <p class="guide-intro">Город дышит ложью. Ты не игрок, ты ночь и рассвет. Читай коротко, веди уверенно.</p>
+
+                <div class="guide-section">
+                    <h4>Активные роли</h4>
+                    <p><b>Мафия</b>: выбирает 1 цель на убийство.</p>
+                    <p><b>Босс мафии</b>: стреляет, когда обычной мафии не осталось; если умирает, титул переходит живому мафиози.</p>
+                    <p><b>Доктор</b>: лечит 1 живого (можно себя), но не одну и ту же цель две ночи подряд; может пропустить.</p>
+                    <p><b>Телохранитель</b>: защищает 1 живого, себя выбрать нельзя; удар по цели принимает на себя.</p>
+                    <p><b>Детектив</b>: проверяет 1 живого, себя нельзя, одну и ту же цель повторно проверять нельзя.</p>
+                    <p><b>Любовница</b>: выбирает цель, и если Детектив проверяет ее в эту ночь, ответ становится ложным.</p>
+                    <p><b>Маньяк</b>: убивает 1 живого, ход не пропускает.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h4>Пассивные роли</h4>
+                    <p><b>Счастливчик</b>: один раз переживает первую смертельную ночную атаку.</p>
+                    <p><b>Мирный</b>: ночью без действия, днем участвует в голосовании.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h4>Жесткие правила</h4>
+                    <p>Мертвые не голосуют и не делают ночных действий.</p>
+                    <p>Минимум состава: хотя бы 1 мафия и хотя бы 1 мирный.</p>
+                    <p>Босс мафии в партии может быть только один.</p>
+                </div>
+            </div>
+
+            <div id="guide-panel-flow" class="guide-panel">
+                <p class="guide-intro">Когда в городе гаснет свет, ты ведешь ритм партии. Держи темп и не давай хаосу шанса.</p>
+
+                <div class="guide-section">
+                    <h4>Перед игрой</h4>
+                    <p>1. Собери минимум 4 игроков.</p>
+                    <p>2. Проверь состав: минимум 1 мафия и 1 мирный, Босс мафии не больше одного.</p>
+                    <p>3. Раздай роли по экрану назначения и подтверди каждую роль по очереди.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h4>Ночь</h4>
+                    <p>1. Роли ходят строго по очереди на экране.</p>
+                    <p>2. Следи за ограничениями: Доктор не лечит подряд одну цель, Телохранитель не защищает себя, Детектив не проверяет себя и повторно ту же цель.</p>
+                    <p>3. Если у Детектива отмечен "Ложный ответ", значит Любовница закрыла цель тенью.</p>
+                    <p>4. После последней роли заверши ночь и открой рассвет.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h4>День</h4>
+                    <p>1. Озвучь утренний отчет и открой голосование.</p>
+                    <p>2. Голосуют только живые.</p>
+                    <p>3. Первая ничья: переголосование между лидерами.</p>
+                    <p>4. Вторая ничья: никто не изгнан, переход к ночи через подтверждение ведущего.</p>
+                </div>
+
+                <div class="guide-section">
+                    <h4>Финал</h4>
+                    <p>1. После каждого изгнания и каждой ночи система сама проверяет победу.</p>
+                    <p>2. Если финал не наступил, цикл "ночь-день" продолжается.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- АРХИТЕКТУРА ПРИЛОЖЕНИЯ:
+         - config.js: конфигурация ролей, фраз, правил
+         - roles.js: логика и ограничения каждой роли
+         - game-engine.js: основной игровой движок
+         - ui-manager.js: управление интерфейсом
+         - script.js: инициализация, функции callbacks, интеграция
+    -->
+    <script src="config.js"></script>
+    <script src="roles.js"></script>
+    <script src="game-engine.js"></script>
+    <script src="ui-manager.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
